@@ -536,7 +536,20 @@ __device__ Vec3 traceRayGPU(Ray ray, int depth,
         float diff = fmaxf(0.0f, normal.dot(lightDir));
         localColor = localColor + baseColor * (diff * 1.2f);
     }
-    if (polys[bestObj].lightCount > 0) {
+    for (int l = 0; l < polys[bestObj].lightCount; ++l) {
+        Vec3 toLight = polys[bestObj].edgeLights[l] - hitPoint;
+        float dist2 = toLight.dot(toLight);
+        if (dist2 < 0.01f) {  // радиус 0.1
+            // Точка света
+            float intensity = 1.0f - dist2 / 0.01f;
+            localColor = localColor + Vec3(1.0f, 1.0f, 1.0f) * (intensity * 2.0f);
+        }
+        // Освещение от источника
+        Vec3 lightDir = toLight.normalize();
+        float diff = fmaxf(0.0f, normal.dot(lightDir));
+        localColor = localColor + baseColor * (diff * 0.3f);
+    }
+    /* if (polys[bestObj].lightCount > 0) {
         Vec3 sumDir(0,0,0);
         for (int l = 0; l < polys[bestObj].lightCount; ++l) {
             sumDir = sumDir + (polys[bestObj].edgeLights[l] - hitPoint).normalize();
@@ -544,7 +557,7 @@ __device__ Vec3 traceRayGPU(Ray ray, int depth,
         sumDir = sumDir.normalize();
         float diff = fmaxf(0.0f, normal.dot(sumDir));
         localColor = localColor + baseColor * (diff * 0.4f * fminf(polys[bestObj].lightCount, 4));
-    }
+    } */
     localColor.x = fminf(localColor.x, 1.0f);
     localColor.y = fminf(localColor.y, 1.0f);
     localColor.z = fminf(localColor.z, 1.0f);
